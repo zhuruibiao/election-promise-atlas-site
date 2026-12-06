@@ -180,6 +180,14 @@ h1 {
 .au-picker p {
   max-width: 62ch;
 }
+.us-research {
+  margin: 0 0 20px;
+  color: var(--teal);
+  font-size: 0.9rem;
+}
+.geo .switch {
+  flex-wrap: wrap;
+}
 .benchmark {
   border-left: 1px solid #65827b;
   padding: 3px 0 3px clamp(20px, 3.6vw, 54px);

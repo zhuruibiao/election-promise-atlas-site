@@ -14,6 +14,7 @@
     <script defer src="./australia-regional.js"></script>
     <script defer src="./australia-city-trackers.js"></script>
     <script defer src="./regional.js"></script>
+    <script defer src="./united-states.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body>
@@ -42,13 +43,15 @@
               Explore what governing parties and elected mayors delivered after
               polling day, from national campaigns to local commitments.
             </p>
-            <nav class="aus-links" aria-label="Explore Australia">
+            <nav class="aus-links" aria-label="Explore by government">
               <a href="?level=State%20%2F%20regional&amp;metric=full#explorer"
                 >Australian states and territories</a
               >
               <a href="?level=Local&amp;metric=full#explorer"
                 >Australian cities and councils</a
               >
+              <a href="?geo=United%20States&amp;metric=full#explorer">US presidents</a>
+              <a href="?geo=United%20States&amp;level=State%20%2F%20regional&amp;metric=full#explorer">US governors · 50 states</a>
             </nav>
           </div>
           <figure class="benchmark">
@@ -88,6 +91,7 @@
             <legend>Geography</legend>
             <div class="switch" id="geos">
               <button type="button" data-value="Australia">Australia</button
+              ><button type="button" data-value="United States">United States</button
               ><button type="button" data-value="International">
                 International</button
               ><button type="button" data-value="All">All</button>
@@ -118,6 +122,7 @@
           ></label>
           <p class="muted" id="au-scope-note"></p>
         </div>
+        <p class="us-research" id="us-research" hidden><a href="https://github.com/zhuruibiao/election-promise-atlas-site/blob/main/US-RESEARCH.md">Read the US evidence review and state-by-state source notes</a></p>
         <div class="workspace">
           <section class="chart-card" aria-labelledby="chart-title">
             <div class="chart-top">
@@ -142,7 +147,7 @@
           <h3 id="coverage-title">Evidence coverage</h3>
           <p class="muted">
             Choose a cell to explore its records. Counts include separate
-            measures or reporting dates for some of the same pledges.
+            measures or reporting dates for some of the same pledges. The international view includes the United States.
           </p>
           <div id="coverage"></div>
         </section>
@@ -181,6 +186,16 @@
         in which promises they select, how they treat delays and what they
         accept as evidence. A passed law, a funded project and a change in
         social outcomes each require different evidence.
+      </p>
+      <h3>US presidents and governors</h3>
+      <p>
+        Each percentage applies to the campaign pledges and assessment date
+        listed in that record. PolitiFact awards “Promise Kept” for an outcome
+        it judges mostly or completely fulfilled. Its “Compromise” verdict
+        counts toward the broader measure. For a continuing term, a pledge can still be
+        open on the assessment date. A 0% rate means the source credited no
+        pledge in that sample as fully delivered by then. States without a
+        verified rate have a research note in the state selector.
       </p>
       <p>
         Country summaries, term results, and multiple metrics can cover the same

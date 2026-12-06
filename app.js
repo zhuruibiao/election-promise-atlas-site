@@ -5,6 +5,7 @@
     ...window.ATLAS_AU_REGIONAL,
     ...window.ATLAS_AU_CITY_TRACKERS,
     ...window.ATLAS_REGIONAL,
+    ...window.ATLAS_US,
   ];
   const measures = {
     any: "Fully or partly delivered",
@@ -12,7 +13,11 @@
     law: "Legislative completion",
   };
   const levels = ["National", "State / regional", "Local"];
-  const geographies = ["Australia", "International", "All"];
+  const geographies = ["Australia", "United States", "International", "All"];
+  const usReviews = new Map(window.US_STATE_REVIEW.map((s) => [s.state, s]));
+  const measuredStates = new Set(
+    window.ATLAS_US.filter((r) => r.level === "State / regional").map((r) => r.jurisdiction),
+  );
   const groupNames = [
     "Election term",
     "Country comparison",
@@ -56,6 +61,14 @@
     state.level = defaults.level;
   if (!["Chart", "Table"].includes(state.view)) state.view = defaults.view;
   let visible = [];
+  function isUSStateView() {
+    return state.geo === "United States" && state.level === "State / regional";
+  }
+  function measureLabel(metric, geo, level) {
+    if (geo === "United States" && level === "National" && metric === "full")
+      return "Rated Promise Kept";
+    return measures[metric];
+  }
   function isAustralianSubnational() {
     return (
       state.geo === "Australia" &&
@@ -64,33 +77,38 @@
   }
   function changeScope(geo, level) {
     Object.assign(state, { geo, level, jurisdiction: "" });
-    if (isAustralianSubnational()) state.metric = "full";
+    if (isAustralianSubnational() || geo === "United States") state.metric = "full";
   }
   function updateJurisdictions(records) {
-    const active = isAustralianSubnational();
+    const us = isUSStateView();
+    const active = isAustralianSubnational() || us;
     $("au-picker").hidden = !active;
-    const places = active
-      ? [...new Set(records.map((r) => r.jurisdiction))].sort()
-      : [];
+    if (!active) {
+      state.jurisdiction = "";
+      return records;
+    }
+    const places = us ? [...usReviews.keys()] : [...new Set(records.map((r) => r.jurisdiction))].sort();
     if (!places.includes(state.jurisdiction)) state.jurisdiction = "";
-    if (!active) return records;
     const city = state.level === "Local";
-    $("au-picker-label").textContent = city
-      ? "City or council"
-      : "State or territory";
-    $("au-scope-note").textContent = city
+    let label = city ? "City or council" : "State or territory";
+    let all = city ? "All covered cities and councils" : "All covered states and territories";
+    let note = city
       ? "Each result covers selected promises made by a mayor or their ticket. A zero means the source marked none of that sample fully delivered by the assessment date."
       : "Records cover different elections and reporting dates. Some assess an entire platform and others only a portfolio or an initial action plan.";
+    if (us) {
+      label = "US state";
+      all = "All 50 states";
+      note = usReviews.get(state.jurisdiction)?.review ??
+        "All 50 states were reviewed. " + measuredStates.size + " have a charted assessment. Each rate covers the pledges selected by its source.";
+    }
+    $("au-picker-label").textContent = label;
+    $("au-scope-note").textContent = note;
     const select = $("jurisdiction");
-    select.replaceChildren(
-      new Option(
-        city
-          ? "All covered cities and councils"
-          : "All covered states and territories",
-        "",
-      ),
-    );
-    for (const place of places) select.add(new Option(place, place));
+    select.replaceChildren(new Option(all, ""));
+    for (const place of places) {
+      const option = us && !measuredStates.has(place) ? place + " · no verified rate" : place;
+      select.add(new Option(option, place));
+    }
     select.value = state.jurisdiction;
     return state.jurisdiction
       ? records.filter((r) => r.jurisdiction === state.jurisdiction)
@@ -99,9 +117,9 @@
   function inScope(row, geo, level) {
     const matchesGeo =
       geo === "All" ||
-      (geo === "Australia"
-        ? row.country === "Australia"
-        : row.country !== "Australia" && row.id !== "cpp-13");
+      (geo === "International"
+        ? row.country !== "Australia" && row.id !== "cpp-13"
+        : row.country === geo);
     return matchesGeo && (level === "All levels" || row.level === level);
   }
   function recordName(r) {
@@ -117,8 +135,11 @@
     return [
       r.country === "Multiple countries" ? "" : r.country,
       r.period,
+      r.country === "United States" && r.n !== null
+        ? format(r.n) + (r.n === 1 ? " pledge" : " pledges")
+        : "",
       r.estimated ? "Estimate" : "",
-      r.country === "Australia" && r.level !== "National" ? r.kind : "",
+      (r.country === "Australia" || r.country === "United States") && r.level !== "National" ? r.kind : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -145,6 +166,13 @@
   function renderEvidence(record) {
     const aside = $("evidence");
     if (!record) {
+      if (isUSStateView() && usReviews.has(state.jurisdiction) && !measuredStates.has(state.jurisdiction)) {
+        const review = usReviews.get(state.jurisdiction);
+        aside.innerHTML = '<p class="kicker">State evidence review</p><h3>' + safe(review.state) +
+          '</h3><p class="muted">No verified delivery rate in this edition.</p>' +
+          (review.url ? '<a class="source-link" href="' + safe(review.url) + '">View material reviewed</a>' : '');
+        return;
+      }
       aside.innerHTML =
         '<p class="kicker">Record detail</p><h3>No record selected</h3><p class="muted">A matching result will show its source and pledge count here.</p>';
       return;
@@ -157,7 +185,7 @@
         "Sample",
         record.n === null
           ? "Not published"
-          : format(record.n) + " " + (record.unit || "pledges"),
+          : format(record.n) + " " + (record.unit || (record.n === 1 ? "pledge" : "pledges")),
       ],
       [
         "Count",
@@ -173,7 +201,7 @@
       '</h3><p class="stat">' +
       record.rate +
       '%</p><p class="measure-name">' +
-      measures[record.metric] +
+      measureLabel(record.metric, record.country, record.level) +
       (record.estimated ? " · estimate" : "") +
       "</p><dl>" +
       info
@@ -261,6 +289,7 @@
     );
   }
   function render() {
+    $("us-research").hidden = state.geo !== "United States";
     const scoped = updateJurisdictions(
       rows.filter((r) => inScope(r, state.geo, state.level)),
     );
@@ -273,14 +302,16 @@
       ? available
           .map(
             (key) =>
-              '<option value="' + key + '">' + measures[key] + "</option>",
+              '<option value="' + key + '">' + measureLabel(key, state.geo, state.level) + "</option>",
           )
           .join("")
       : "<option>No measure available</option>";
     $("metric").disabled = !available.length;
     if (available.length) $("metric").value = state.metric;
     $("level").value = state.level;
-    $("chart-title").textContent = isAustralianSubnational()
+    $("chart-title").textContent = isUSStateView() ? "US governors’ campaign promises"
+      : state.geo === "United States" && state.level === "National" ? "US federal campaign promises"
+      : isAustralianSubnational()
       ? state.level === "Local"
         ? "Australian city and council results"
         : "Australian state and territory results"
@@ -310,13 +341,15 @@
       visible.length +
       " " +
       (visible.length === 1 ? "record" : "records") +
-      (available.length ? " · " + measures[state.metric] : "");
+      (available.length ? " · " + measureLabel(state.metric, state.geo, state.level) : "");
     $("download").disabled = !visible.length;
     if (visible.length)
       $("chart").innerHTML =
         state.view === "Chart" ? renderChart() : renderTable();
     else {
-      const message = scoped.length
+      const message = isUSStateView() && state.jurisdiction && !measuredStates.has(state.jurisdiction)
+        ? "No percentage is available for " + safe(state.jurisdiction) + ". Select another state to see an assessed campaign."
+        : scoped.length
         ? "No records match these filters."
         : "No verified result for this geography and government level is included in this edition.";
       $("chart").innerHTML =
@@ -337,7 +370,7 @@
       levels.map((l) => '<th scope="col">' + safe(l) + "</th>").join("") +
       "</tr></thead><tbody>" +
       geographies
-        .slice(0, 2)
+        .filter((geo) => geo !== "All")
         .map(
           (geo) =>
             '<tr><th scope="row">' +
@@ -453,7 +486,7 @@
           .map((k) =>
             quote(
               k === "metric"
-                ? measures[r.metric]
+                ? measureLabel(r.metric, r.country, r.level)
                 : k === "unit"
                   ? r.unit || "pledges"
                   : r[k],
