@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#152e32" />
+    <meta
+      name="description"
+      content="Explore sourced evidence of election promise delivery across national, state and local governments in Australia and internationally."
+    />
+    <title>Election Promise Atlas</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./national.js"></script>
+    <script defer src="./australia-regional.js"></script>
+    <script defer src="./australia-city-trackers.js"></script>
+    <script defer src="./regional.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#explorer">Skip to evidence explorer</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="brand" href="./index.html"
+          ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          Election Promise Atlas</a
+        >
+        <nav aria-label="Main">
+          <a href="#explorer">Explorer</a
+          ><button class="nav-link" id="open-method">Methodology</button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="lead" aria-labelledby="title">
+        <div class="wrap lead-inner">
+          <div>
+            <p class="kicker">Electoral accountability</p>
+            <h1 id="title">
+              Do governments keep<br />their election promises?
+            </h1>
+            <p class="intro">
+              Explore what governing parties and elected mayors delivered after
+              polling day, from national campaigns to local commitments.
+            </p>
+            <nav class="aus-links" aria-label="Explore Australia">
+              <a href="?level=State%20%2F%20regional&amp;metric=full#explorer"
+                >Australian states and territories</a
+              >
+              <a href="?level=Local&amp;metric=full#explorer"
+                >Australian cities and councils</a
+              >
+            </nav>
+          </div>
+          <figure class="benchmark">
+            <figcaption>National comparison</figcaption>
+            <p>Election pledges fulfilled at least partly</p>
+            <div class="mini">
+              <span>Australia</span><b>79%</b>
+              <div class="meter"><i style="width: 79%"></i></div>
+            </div>
+            <div class="mini second">
+              <span>12 other democracies</span><b>60%</b>
+              <div class="meter"><i style="width: 60%"></i></div>
+            </div>
+            <div class="bench-bottom">
+              705 and 9,133 pledges respectively.
+              <a href="https://doi.org/10.1177/13540688251317603">View study</a>
+            </div>
+          </figure>
+        </div>
+      </section>
+      <section
+        class="wrap explorer"
+        id="explorer"
+        aria-labelledby="explore-title"
+      >
+        <div class="section-top">
+          <div>
+            <p class="kicker">Explore the data</p>
+            <h2 id="explore-title">Promise delivery by government</h2>
+          </div>
+          <button class="outline" id="download" type="button">
+            Download CSV
+          </button>
+        </div>
+        <div class="controls">
+          <fieldset class="geo">
+            <legend>Geography</legend>
+            <div class="switch" id="geos">
+              <button type="button" data-value="Australia">Australia</button
+              ><button type="button" data-value="International">
+                International</button
+              ><button type="button" data-value="All">All</button>
+            </div>
+          </fieldset>
+          <label
+            >Government level<select id="level">
+              <option>National</option>
+              <option value="State / regional">
+                State, territory or region
+              </option>
+              <option value="Local">City or local council</option>
+              <option>All levels</option>
+            </select></label
+          >
+          <label>Measure<select id="metric"></select></label>
+          <label
+            >Find a record<input
+              id="query"
+              type="search"
+              placeholder="Place, party or year"
+          /></label>
+        </div>
+        <div id="au-picker" class="au-picker" hidden>
+          <label
+            ><span id="au-picker-label"></span
+            ><select id="jurisdiction"></select
+          ></label>
+          <p class="muted" id="au-scope-note"></p>
+        </div>
+        <div class="workspace">
+          <section class="chart-card" aria-labelledby="chart-title">
+            <div class="chart-top">
+              <div>
+                <h3 id="chart-title">Delivery rates</h3>
+                <p class="muted" id="summary" role="status"></p>
+              </div>
+              <div class="switch small" id="views" aria-label="Display">
+                <button type="button" data-value="Chart">Chart</button
+                ><button type="button" data-value="Table">Table</button>
+              </div>
+            </div>
+            <div id="chart"></div>
+          </section>
+          <aside
+            class="evidence"
+            id="evidence"
+            aria-label="Selected record"
+          ></aside>
+        </div>
+        <section class="coverage" aria-labelledby="coverage-title">
+          <h3 id="coverage-title">Evidence coverage</h3>
+          <p class="muted">
+            Choose a cell to explore its records. Counts include separate
+            measures or reporting dates for some of the same pledges.
+          </p>
+          <div id="coverage"></div>
+        </section>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <strong>Election Promise Atlas</strong
+        ><a href="https://github.com/zhuruibiao/election-promise-atlas-site"
+          >Website files on GitHub</a
+        >
+      </div>
+    </footer>
+    <dialog id="methods" aria-labelledby="method-title">
+      <div class="dialog-head">
+        <h2 id="method-title">Reading the evidence</h2>
+        <button class="outline" id="close-method">Close</button>
+      </div>
+      <h3>What the measures mean</h3>
+      <p>
+        <b>Full or partial</b> counts a pledge when the source finds at least
+        part of it was delivered. <b>Fully delivered</b> uses the source’s
+        completed or kept category. <b>Legislative completion</b> tracks
+        promises reaching the final legislative stage. Each view uses one
+        measure.
+      </p>
+      <h3>Who and when</h3>
+      <p>
+        National records cover governing parties, blocs or presidents. Regional
+        records cover states, territories or provinces. Local records may cover
+        elected mayors or councils. The record identifies the officeholder or
+        sample, the period, and whether assessment took place during the term.
+      </p>
+      <h3>How to compare</h3>
+      <p>
+        Start with records from the same study and time horizon. Trackers differ
+        in which promises they select, how they treat delays and what they
+        accept as evidence. A passed law, a funded project and a change in
+        social outcomes each require different evidence.
+      </p>
+      <p>
+        Country summaries, term results, and multiple metrics can cover the same
+        promises. Each bar shows one published result. Sample sizes must not be
+        added across overlapping records. The 12-country benchmark pools
+        observed pledges in Europe and North America. It is not a world average.
+      </p>
+      <p>
+        Percentages are reproduced as published or calculated from reported
+        counts. When a source publishes only an approximate percentage, the
+        record labels the estimate and leaves unavailable counts blank in the
+        CSV. A missing observation means this edition has no verified estimate
+        for that selection. Each record links to its evidence.
+      </p>
+    </dialog>
+    <noscript
+      ><p class="wrap">
+        Enable JavaScript to filter the evidence. The national comparison and
+        source link above are also available without it.
+      </p></noscript
+    >
+  </body>
+</html>
